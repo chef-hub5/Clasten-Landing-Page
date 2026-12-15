@@ -27,10 +27,10 @@
 
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; min-width: 320px; background: var(--page); color: var(--ink); }
+    body { margin: 0; background: var(--page); color: var(--ink); }
     a { color: inherit; }
     button, a { -webkit-tap-highlight-color: transparent; }
-    a:focus-visible { outline: 3px solid #21a58e; outline-offset: 4px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #21a58e; outline-offset: 4px; }
     .wrap { width: min(1160px, calc(100% - 48px)); margin-inline: auto; }
 
     .notice-bar {
@@ -133,6 +133,24 @@
     }
 
     .nav-links a:hover { color: var(--brand); }
+    .mobile-menu-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border: 1px solid #34445c;
+      border-radius: 10px;
+      background: #172337;
+      color: #e5edf8;
+      cursor: pointer;
+    }
+    .menu-icon { display: grid; gap: 4px; }
+    .menu-icon span { width: 18px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .18s ease; }
+    .mobile-menu-toggle[aria-expanded="true"] .menu-icon span:first-child { transform: translateY(6px) rotate(45deg); }
+    .mobile-menu-toggle[aria-expanded="true"] .menu-icon span:nth-child(2) { opacity: 0; }
+    .mobile-menu-toggle[aria-expanded="true"] .menu-icon span:last-child { transform: translateY(-6px) rotate(-45deg); }
     .nav-cta, .hero-cta, .system-link {
       min-height: 42px;
       display: inline-flex;
@@ -345,7 +363,7 @@
     .preview-float strong { font-size: 9px; }
     .preview-float small { margin-top: 3px; color: #8490a0; font-size: 8px; }
 
-    .systems-section { padding: 83px 0 88px; background: #fff; }
+    .systems-section { padding: 70px 0 72px; background: #fff; }
     .section-heading { max-width: 690px; margin: 0 auto 34px; text-align: center; }
     .section-heading .eyebrow { margin-bottom: 11px; }
     .section-heading h2 { margin: 0; color: #1d2e3e; font-size: clamp(30px, 4vw, 43px); letter-spacing: -.055em; line-height: 1.12; }
@@ -363,6 +381,46 @@
       transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
     }
     .system-card:hover { transform: translateY(-4px); border-color: #b9d9d1; box-shadow: 0 17px 35px #19384a12; }
+    .system-card-media {
+      position: relative;
+      flex: 0 0 180px;
+      height: 180px;
+      margin: -23px -23px 19px;
+      overflow: hidden;
+      border-radius: 16px 16px 0 0;
+      background: #203a46;
+    }
+    .system-card-media::after {
+      position: absolute;
+      inset: 45% 0 0;
+      background: linear-gradient(transparent, #0b122078);
+      content: "";
+      pointer-events: none;
+    }
+    .system-card-image {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      transition: transform .35s ease;
+    }
+    .system-card:hover .system-card-image { transform: scale(1.025); }
+    .system-card-media-label {
+      position: absolute;
+      z-index: 1;
+      bottom: 12px;
+      left: 13px;
+      padding: 6px 9px;
+      border: 1px solid #ffffff45;
+      border-radius: 20px;
+      background: #101a2acc;
+      color: #fff;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
     .system-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
     .system-icon {
       width: 43px;
@@ -392,14 +450,14 @@
     .system-link span { font-size: 14px; }
     .system-note { margin: 21px 0 0; color: #7b8795; font-size: 10px; line-height: 1.6; text-align: center; }
 
-    .benefits { padding: 72px 0; background: #f5f8f6; }
+    .benefits { padding: 60px 0; background: #f5f8f6; }
     .benefit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px; }
     .benefit { padding: 19px; border: 1px solid #e4ebe7; border-radius: 14px; background: #ffffffb8; }
     .benefit-mark { width: 29px; height: 29px; display: grid; place-items: center; margin-bottom: 14px; border-radius: 9px; background: #e4f3ec; color: #14796f; font-size: 12px; font-weight: 850; }
     .benefit h3 { margin: 0; font-size: 12px; }
     .benefit p { margin: 7px 0 0; color: #718094; font-size: 10px; line-height: 1.65; }
 
-    .closing { padding: 58px 0 72px; background: #f5f8f6; }
+    .closing { padding: 48px 0 58px; background: #f5f8f6; }
     .closing-card {
       position: relative;
       overflow: hidden;
@@ -426,7 +484,31 @@
     .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
     .footer .brand { font-size: 16px; }
     .footer .portal-animated-logo .logo-image { width: 34px; height: 34px; }
-    .footer-copy { color: #7b8795; font-size: 9px; text-align: right; }
+    .footer-copy { display: grid; gap: 4px; color: #7b8795; font-size: 9px; text-align: right; }
+    .whatsapp-float {
+      position: fixed;
+      z-index: 20;
+      right: 20px;
+      bottom: 20px;
+      width: 52px;
+      height: 52px;
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      border: 1px solid #ffffff35;
+      border-radius: 999px;
+      background: #20c765;
+      box-shadow: 0 10px 28px #00000045;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    .whatsapp-float:hover { transform: translateY(-2px); box-shadow: 0 14px 32px #00000050; }
+    .whatsapp-float svg { width: 26px; height: 26px; flex: 0 0 auto; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 
     @media (max-width: 900px) {
       .hero-inner { grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); gap: 36px; }
@@ -436,20 +518,40 @@
 
     @media (max-width: 720px) {
       .wrap { width: min(100% - 36px, 560px); }
-      .nav { min-height: 68px; gap: 12px; }
-      .nav-links { display: none; }
-      .nav-cta { margin-left: auto; min-height: 37px; padding-inline: 12px; font-size: 10px; }
-      .hero { padding: 51px 0 62px; }
+      .nav { position: relative; min-height: 68px; gap: 12px; }
+      .nav-links {
+        position: absolute;
+        top: calc(100% + 1px);
+        right: 0;
+        left: 0;
+        z-index: 6;
+        display: none;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 3px;
+        margin-left: 0;
+        padding: 8px;
+        border: 1px solid #304058;
+        border-radius: 0 0 14px 14px;
+        background: #111a2bf7;
+        box-shadow: 0 14px 28px #00000045;
+      }
+      .nav-links.is-open { display: flex; }
+      .nav-links a { padding: 12px; border-radius: 8px; }
+      .nav-links a:hover { background: #203a46; }
+      .mobile-menu-toggle { display: inline-flex; flex: 0 0 38px; margin-left: auto; }
+      .nav-cta { margin-left: 0; min-height: 37px; padding-inline: 12px; font-size: 10px; }
+      .hero { padding: 51px 0 50px; }
       .hero-inner { grid-template-columns: 1fr; gap: 39px; }
       .hero-copy > p { font-size: 13px; }
       .hero-proof { margin-top: 25px; }
       .preview { width: min(100%, 440px); margin-inline: auto; }
       .preview-float { right: -8px; }
-      .systems-section { padding: 62px 0 67px; }
+      .systems-section { padding: 48px 0 52px; }
       .section-heading { margin-bottom: 25px; }
-      .benefits { padding: 55px 0; }
+      .benefits { padding: 43px 0; }
       .benefit-grid { grid-template-columns: 1fr; }
-      .closing { padding: 25px 0 53px; }
+      .closing { padding: 20px 0 40px; }
       .closing-card { align-items: flex-start; flex-direction: column; padding: 27px 24px; }
     }
 
@@ -457,6 +559,8 @@
       .wrap { width: calc(100% - 30px); }
       .notice-bar { min-height: 33px; font-size: 9px; }
       .brand { font-size: 18px; }
+      .nav .portal-animated-logo { width: 88px; flex-basis: 88px; animation: none; }
+      .nav .portal-animated-logo .logo-word { max-width: 48px; margin-left: 4px; opacity: 1; transform: none; animation: none; }
       .nav-cta { min-height: 35px; padding-inline: 10px; font-size: 9px; }
       .hero { padding-top: 42px; }
       h1 { font-size: clamp(41px, 12vw, 57px); }
@@ -473,9 +577,11 @@
       .system-grid { grid-template-columns: 1fr; gap: 12px; }
       .system-card:last-child { grid-column: auto; }
       .system-card { padding: 20px; }
+      .system-card-media { margin: -20px -20px 19px; }
       .system-card > p { min-height: 0; }
       .footer-inner { align-items: flex-start; flex-direction: column; }
       .footer-copy { text-align: left; }
+      .whatsapp-float { right: 12px; bottom: 12px; width: 48px; height: 48px; min-height: 48px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -548,6 +654,36 @@
     .system-card h3, .how-card h3 { color: #eef3fb; }
     .system-card > p, .how-card p, .benefit p { color: #b4c1d3; }
     .system-features span { border-color: #34445c; background: #25354b; color: #d5deeb; }
+    .system-card.system-card-feature {
+      overflow: hidden;
+      border-color: #31544f;
+      background: radial-gradient(circle at 100% 0, #70e1c01b, transparent 40%), linear-gradient(145deg, #193b42, #142337);
+    }
+    .system-card.system-card-feature:hover { border-color: #70e1c0; box-shadow: 0 17px 35px #00000035; }
+    .system-card-feature .system-icon { background: #244b4b; color: #70e1c0; }
+    .system-card-feature h3 { color: #f4f7fc; }
+    .system-card-feature > p { color: #c3cede; }
+    .system-idea-steps {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      align-items: center;
+      gap: 7px;
+      margin: 20px 0 19px;
+    }
+    .system-idea-steps > div {
+      min-height: 72px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px;
+      border: 1px solid #ffffff1a;
+      border-radius: 11px;
+      background: #ffffff09;
+    }
+    .system-idea-steps small { color: #70e1c0; font-size: 7px; font-weight: 850; letter-spacing: .08em; }
+    .system-idea-steps strong { color: #edf5f5; font-size: 9px; }
+    .system-idea-steps > span { color: #70e1c0; font-size: 12px; font-weight: 800; }
+    .system-card-feature .system-features span { border-color: #365957; background: #203b42; color: #cdeee4; }
     .system-link[aria-disabled="true"] { border-color: #34445c; background: #25354b; color: #b4c1d3; }
     .system-note { color: #aab8ca; }
     .benefits, .how-section, .closing { background: #0b1220; }
@@ -570,6 +706,7 @@
     .how-step-number { width: 31px; height: 31px; display: grid; place-items: center; margin-bottom: 15px; border-radius: 9px; font-size: 10px; font-weight: 850; }
     .how-card h3 { margin: 0; font-size: 13px; }
     .how-card p { margin: 8px 0 0; font-size: 10px; line-height: 1.7; }
+    .how-swipe-hint { display: none; }
     .how-note { margin-top: 16px; padding: 15px 17px; border: 1px solid #304058; border-radius: 12px; background: #172337; color: #c3cede; font-size: 10px; line-height: 1.7; }
     .faq-list { display: grid; gap: 9px; max-width: 820px; margin: 0 auto; }
     .faq-list details { border: 1px solid #304058; border-radius: 12px; background: #172337; }
@@ -578,7 +715,7 @@
     .faq-list summary::after { position: absolute; top: 50%; right: 17px; color: #70e1c0; content: "+"; font-size: 17px; transform: translateY(-50%); }
     .faq-list details[open] summary::after { content: "−"; }
     .faq-list p { margin: 0; padding: 0 17px 16px; color: #b4c1d3; font-size: 10px; line-height: 1.7; }
-    .product-showcase { padding: 76px 0; background: #0b1220; }
+    .product-showcase { padding: 64px 0; background: #0b1220; }
     .product-showcase-grid { display: grid; grid-template-columns: minmax(230px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 42px; }
     .product-showcase-copy .eyebrow { margin-bottom: 12px; }
     .product-showcase-copy h2, .contact-copy h2 { margin: 0; color: #f4f7fc; font-size: clamp(28px, 3.8vw, 42px); letter-spacing: -.055em; line-height: 1.12; }
@@ -590,7 +727,7 @@
     .product-screenshot-frame { overflow: hidden; padding: 9px; border: 1px solid #304058; border-radius: 17px; background: #141f30; box-shadow: 0 24px 60px #00000040; }
     .product-screenshot { display: block; width: 100%; height: auto; border-radius: 10px; }
     .product-screenshot-caption { padding: 10px 4px 2px; color: #aab8ca; font-size: 9px; line-height: 1.6; }
-    .contact-section { padding: 76px 0; border-top: 1px solid #263449; background: #101a2a; }
+    .contact-section { padding: 64px 0; border-top: 1px solid #263449; background: #101a2a; }
     .contact-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(360px, 1.1fr); align-items: start; gap: 48px; }
     .contact-copy .eyebrow { margin-bottom: 12px; }
     .contact-methods { display: grid; gap: 10px; margin-top: 22px; }
@@ -624,8 +761,23 @@
     .notify-link { width: 100%; }
     .contact-form [aria-invalid="true"] { border-color: #f08c91; }
     @media (max-width: 900px) { .product-showcase-grid { grid-template-columns: 1fr; gap: 25px; } .contact-grid { grid-template-columns: 1fr; gap: 27px; } }
-    @media (max-width: 520px) { .product-showcase, .contact-section { padding: 55px 0; } .product-screenshot-frame { padding: 6px; border-radius: 13px; } .contact-form { padding: 17px; } }
-    @media (max-width: 720px) { .how-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { .product-showcase, .contact-section { padding: 42px 0; } .product-screenshot-frame { padding: 6px; border-radius: 13px; } .contact-form { padding: 17px; } }
+    @media (max-width: 720px) {
+      .how-grid {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 2px 0 10px;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+      }
+      .how-grid::-webkit-scrollbar { display: none; }
+      .how-card { flex: 0 0 calc(100% - 28px); scroll-snap-align: start; scroll-snap-stop: always; }
+      .how-card:hover { transform: none; }
+      .how-swipe-hint { display: flex; justify-content: flex-end; gap: 7px; margin: -2px 0 9px; color: #aab8ca; font-size: 9px; font-weight: 750; }
+      .how-swipe-hint span { color: #70e1c0; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
@@ -637,12 +789,15 @@
         <img class="logo-image" src="logo%202.png" alt="" aria-hidden="true">
         <span class="logo-word" aria-hidden="true">lasten</span>
       </a>
-      <nav class="nav-links" aria-label="Main navigation">
+      <nav class="nav-links" id="main-navigation" aria-label="Main navigation">
         <a href="#systems">Our systems</a>
         <a href="#how-it-works">How it works</a>
         <a href="#faq">FAQ</a>
         <a href="#contact">Contact</a>
       </nav>
+      <button class="mobile-menu-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" aria-label="Open navigation menu">
+        <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+      </button>
       <a class="nav-cta" href="#systems">Explore systems <span aria-hidden="true">→</span></a>
     </div>
   </header>
@@ -731,6 +886,10 @@
 
         <div class="system-grid">
           <article class="system-card">
+            <div class="system-card-media">
+              <img class="system-card-image" src="clasten-school-preview.png" alt="Clasten School dashboard preview showing school totals and quick actions" loading="lazy">
+              <span class="system-card-media-label">School workspace</span>
+            </div>
             <div class="system-card-top">
               <span class="system-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h.01M15 10h.01M9 14h.01M15 14h.01M10 21v-4h4v4"/></svg>
@@ -744,29 +903,40 @@
           </article>
 
           <article class="system-card">
+            <div class="system-card-media">
+              <img class="system-card-image" src="clasten-stay-preview.png" alt="Clasten STAY hotel dashboard preview showing occupancy, revenue, and arrivals" loading="lazy">
+              <span class="system-card-media-label">Hotel operations</span>
+            </div>
             <div class="system-card-top">
               <span class="system-icon" aria-hidden="true">
                 <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V5h14v16M9 9h1M14 9h1M9 13h1M14 13h1M10 21v-4h4v4"/></svg>
               </span>
-              <span class="system-status soon">In development</span>
+              <span class="system-status">Available</span>
             </div>
             <h3>Hotel Management</h3>
             <p>Give hotel teams a clearer way to manage reservations, guests, rooms, staff, and the details of each stay.</p>
             <div class="system-features" aria-label="Hotel system highlights"><span>Reservations</span><span>Guest services</span><span>Rooms</span><span>Operations</span></div>
-            <a class="system-link notify-link" href="#contact" data-contact-intent="Hotel Management launch notification">Notify me about launch <span aria-hidden="true">→</span></a>
+            <a class="system-link" data-system-link="hotel" data-system-name="Hotel Management" aria-disabled="true">Link coming soon</a>
           </article>
 
-          <article class="system-card">
+          <article class="system-card system-card-feature">
             <div class="system-card-top">
               <span class="system-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>
+                <svg viewBox="0 0 24 24"><path d="M9 18h6M10 22h4M8.2 14.5a6 6 0 1 1 7.6 0c-.8.7-1.3 1.6-1.5 2.5h-4.6c-.2-.9-.7-1.8-1.5-2.5Z"/></svg>
               </span>
-              <span class="system-status future">Growing suite</span>
+              <span class="system-status future">Help shape what's next</span>
             </div>
-            <h3>More systems</h3>
-            <p>Clasten is designed to grow. New management systems can join the collection as your needs expand.</p>
-            <div class="system-features" aria-label="Future Clasten systems"><span>New industries</span><span>Focused tools</span><span>More to come</span></div>
-            <a class="system-link" href="#about">Discover Clasten <span aria-hidden="true">→</span></a>
+            <h3>What should Clasten build next?</h3>
+            <p>Tell us what your team needs to manage. Your ideas can help shape the next focused Clasten system.</p>
+            <div class="system-idea-steps" aria-hidden="true">
+              <div><small>01 / LISTEN</small><strong>Your idea</strong></div>
+              <span>→</span>
+              <div><small>02 / SHAPE</small><strong>Real needs</strong></div>
+              <span>→</span>
+              <div><small>03 / BUILD</small><strong>Better tools</strong></div>
+            </div>
+            <div class="system-features" aria-label="Help shape future Clasten systems"><span>Your industry</span><span>Your workflows</span><span>Built to grow</span></div>
+            <a class="system-link" href="#contact" data-contact-intent="Suggest a Clasten system">Suggest a system <span aria-hidden="true">→</span></a>
           </article>
         </div>
         <p class="system-note">Each system is hosted independently. Its own page provides the current feature details and subscription information.</p>
@@ -780,7 +950,7 @@
           <h2 id="how-heading">Choose a system. Get the details that matter.</h2>
           <p>Clasten brings the product options together, while each management system keeps its own focused experience.</p>
         </div>
-        <div class="how-grid">
+        <div class="how-grid" role="region" aria-label="How Clasten works" tabindex="0">
           <article class="how-card">
             <span class="how-step-number">01</span>
             <h3>Pick the system for your work</h3>
@@ -797,6 +967,7 @@
             <p>When you are ready, follow that system's signup and subscription flow. The Clasten hub does not replace the product's own service.</p>
           </article>
         </div>
+        <p class="how-swipe-hint">Swipe to explore <span aria-hidden="true">→</span></p>
         <div class="how-note"><strong>Independent by design:</strong> School Management, Hotel Management, and future products can be hosted separately. Visitors start here, then continue to the system they choose.</div>
       </div>
     </section>
@@ -849,7 +1020,7 @@
         <div class="contact-copy">
           <div class="eyebrow">Talk to Clasten</div>
           <h2 id="contact-heading">Want a walkthrough or have a question?</h2>
-          <p>Ask about a product demo, request a Hotel Management launch update, or get in touch with the Clasten team.</p>
+          <p>Ask about a product demo, get help with a product, or get in touch with the Clasten team.</p>
           <div class="contact-methods">
             <a class="contact-method" href="mailto:jayomoluwa@gmail.com"><span class="contact-method-icon" aria-hidden="true">@</span><span>Email <strong>jayomoluwa@gmail.com</strong></span></a>
             <a class="contact-method" href="tel:+2349151947366"><span class="contact-method-icon" aria-hidden="true">☎</span><span>Call <strong>+234 915 194 7366</strong></span></a>
@@ -867,7 +1038,8 @@
           <label for="contactRequestTopic">What can we help with?
             <select id="contactRequestTopic" name="topic" required>
               <option value="Request a product demo">Request a product demo</option>
-              <option value="Hotel Management launch notification">Hotel Management launch notification</option>
+              <option value="Hotel Management product question">Hotel Management product question</option>
+              <option value="Suggest a Clasten system">Suggest a Clasten system</option>
               <option value="General question">General question</option>
               <option value="Privacy or security question">Privacy or security question</option>
             </select>
@@ -899,16 +1071,53 @@
         <img class="logo-image" src="logo%202.png" alt="" aria-hidden="true">
         <span class="logo-word" aria-hidden="true">lasten</span>
       </a>
-      <div class="footer-copy">Purpose-built management systems for a better-run workday.</div>
+      <div class="footer-copy">
+        <span>© 2026 Clasten. All rights reserved.</span>
+        <span>Purpose-built management systems for a better-run workday.</span>
+      </div>
     </div>
   </footer>
 
+  <a class="whatsapp-float" href="https://wa.me/2349151947366" target="_blank" rel="noopener noreferrer" aria-label="Chat with Clasten on WhatsApp at +234 915 194 7366">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.1A8.5 8.5 0 1 1 20 11.5Z"/>
+      <path d="M8.2 7.8c.2-.5.5-.6.8-.5l1 .2c.3.1.4.3.4.6l-.2.8c.6 1.2 1.4 2 2.6 2.6l.8-.2c.3-.1.5 0 .6.3l.4 1c.1.3 0 .6-.3.8-.5.3-1.1.4-1.6.2-2.4-.8-4.3-2.7-5.1-5.1-.2-.5-.1-1.1.6-1.7Z"/>
+    </svg>
+  </a>
+
   <script>
+    const mobileMenuToggle = document.querySelector(".mobile-menu-toggle");
+    const mainNavigation = document.querySelector("#main-navigation");
+    const closeMobileNavigation = () => {
+      if (!mobileMenuToggle || !mainNavigation) return;
+      mobileMenuToggle.setAttribute("aria-expanded", "false");
+      mobileMenuToggle.setAttribute("aria-label", "Open navigation menu");
+      mainNavigation.classList.remove("is-open");
+    };
+
+    mobileMenuToggle?.addEventListener("click", () => {
+      const isOpen = mobileMenuToggle.getAttribute("aria-expanded") === "true";
+      mobileMenuToggle.setAttribute("aria-expanded", String(!isOpen));
+      mobileMenuToggle.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
+      mainNavigation?.classList.toggle("is-open", !isOpen);
+    });
+
+    mainNavigation?.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeMobileNavigation);
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape") closeMobileNavigation();
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 720) closeMobileNavigation();
+    });
+
     const CONTACT_EMAIL = "jayomoluwa@gmail.com";
-    // Add each hosted product landing-page URL here before publishing.
     const SYSTEM_LINKS = {
-      school: "",
-      hotel: ""
+      school: "https://chef-hub5.github.io/ScMs/",
+      hotel: "https://chef-hub5.github.io/HsMss/"
     };
     const OPEN_SYSTEMS_IN_NEW_TAB = true;
 
