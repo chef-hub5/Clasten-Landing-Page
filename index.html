@@ -117,6 +117,16 @@
       29%, 65% { max-width: 90px; margin-left: 4px; opacity: 1; transform: translateX(0); }
     }
 
+    @keyframes mobile-logo-cycle {
+      0%, 12%, 82%, 100% { width: 38px; flex-basis: 38px; }
+      29%, 65% { width: 94px; flex-basis: 94px; }
+    }
+
+    @keyframes mobile-word-cycle {
+      0%, 12%, 82%, 100% { max-width: 0; margin-left: 0; opacity: 0; transform: translateX(-2px); }
+      29%, 65% { max-width: 49px; margin-left: 4px; opacity: 1; transform: translateX(0); }
+    }
+
     .nav-links {
       display: flex;
       align-items: center;
@@ -559,8 +569,8 @@
       .wrap { width: calc(100% - 30px); }
       .notice-bar { min-height: 33px; font-size: 9px; }
       .brand { font-size: 18px; }
-      .nav .portal-animated-logo { width: 88px; flex-basis: 88px; animation: none; }
-      .nav .portal-animated-logo .logo-word { max-width: 48px; margin-left: 4px; opacity: 1; transform: none; animation: none; }
+      .nav .portal-animated-logo { animation: mobile-logo-cycle 10s ease-in-out infinite both; }
+      .nav .portal-animated-logo .logo-word { animation: mobile-word-cycle 10s ease-in-out infinite both; }
       .nav-cta { min-height: 35px; padding-inline: 10px; font-size: 9px; }
       .hero { padding-top: 42px; }
       h1 { font-size: clamp(41px, 12vw, 57px); }
@@ -590,6 +600,10 @@
       .portal-animated-logo, .portal-animated-logo .logo-word { animation: none; }
       .portal-animated-logo { width: 138px; flex-basis: 138px; }
       .portal-animated-logo .logo-word { max-width: 90px; margin-left: 4px; opacity: 1; transform: none; }
+      @media (max-width: 520px) {
+        .nav .portal-animated-logo { width: 94px; flex-basis: 94px; animation: none; }
+        .nav .portal-animated-logo .logo-word { max-width: 49px; margin-left: 4px; opacity: 1; transform: none; animation: none; }
+      }
     }
 
     body { background: #0b1220; color: #e5edf8; }
