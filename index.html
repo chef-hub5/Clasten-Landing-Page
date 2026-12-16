@@ -771,6 +771,7 @@
     .contact-form input:focus, .contact-form select:focus, .contact-form textarea:focus { border-color: #70e1c0; box-shadow: 0 0 0 3px #70e1c01c; }
     .contact-form input::placeholder, .contact-form textarea::placeholder { color: #98a7bb; }
     .contact-form .hero-cta { justify-self: start; min-height: 42px; padding: 0 15px; cursor: pointer; }
+    .contact-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
     .contact-status { min-height: 18px; color: #a6f0dc !important; }
     .notify-link { width: 100%; }
     .contact-form [aria-invalid="true"] { border-color: #f08c91; }
@@ -1036,7 +1037,7 @@
           <h2 id="contact-heading">Want a walkthrough or have a question?</h2>
           <p>Ask about a product demo, get help with a product, or get in touch with the Clasten team.</p>
           <div class="contact-methods">
-            <a class="contact-method" href="mailto:jayomoluwa@gmail.com"><span class="contact-method-icon" aria-hidden="true">@</span><span>Email <strong>jayomoluwa@gmail.com</strong></span></a>
+            <a class="contact-method" href="mailto:dclasten@gmail.com"><span class="contact-method-icon" aria-hidden="true">@</span><span>Email <strong>dclasten@gmail.com</strong></span></a>
             <a class="contact-method" href="tel:+2349151947366"><span class="contact-method-icon" aria-hidden="true">☎</span><span>Call <strong>+234 915 194 7366</strong></span></a>
           </div>
           <aside class="contact-trust-note">
@@ -1046,7 +1047,7 @@
         </div>
         <form class="contact-form" id="contactRequestForm">
           <h3>Send a request</h3>
-          <p>Continue by email. Your details are not submitted or stored by this page; review and send the email draft to contact Clasten.</p>
+          <p>Your request is added to Clasten's contact spreadsheet. You and the Clasten team will receive email notifications.</p>
           <label for="contactRequestName">Name (optional)<input id="contactRequestName" name="name" autocomplete="name" maxlength="120" placeholder="Your name"></label>
           <label for="contactRequestEmail">Email address<input id="contactRequestEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></label>
           <label for="contactRequestTopic">What can we help with?
@@ -1059,9 +1060,11 @@
             </select>
           </label>
           <label for="contactRequestMessage">Message (optional)<textarea id="contactRequestMessage" name="message" maxlength="2000" placeholder="What would you like to know?"></textarea></label>
-          <button class="hero-cta" type="submit">Continue by email <span aria-hidden="true">→</span></button>
+          <label class="contact-honeypot" aria-hidden="true">Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label>
+          <button class="hero-cta" type="submit">Send request <span aria-hidden="true">→</span></button>
           <p class="contact-status" id="contactRequestStatus" role="status" aria-live="polite"></p>
         </form>
+        <iframe id="contactSubmissionFrame" name="contactSubmissionFrame" title="Contact request submission" hidden></iframe>
       </div>
     </section>
 
@@ -1128,7 +1131,8 @@
       if (window.innerWidth > 720) closeMobileNavigation();
     });
 
-    const CONTACT_EMAIL = "jayomoluwa@gmail.com";
+    const CONTACT_EMAIL = "dclasten@gmail.com";
+    const CONTACT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwD9Yy7QBMycneXpagxgyVrfNSWO8OJA4tvo01PmKKQyX-nwPOGcJZOaL1oG0ExmCcU/exec";
     const SYSTEM_LINKS = {
       school: "https://chef-hub5.github.io/ScMs/",
       hotel: "https://chef-hub5.github.io/HsMss/"
@@ -1171,22 +1175,96 @@
     });
 
     const contactRequestForm = document.querySelector("#contactRequestForm");
+    const contactSubmissionFrame = document.querySelector("#contactSubmissionFrame");
+    const contactRequestStatus = document.querySelector("#contactRequestStatus");
+    const contactSubmitButton = contactRequestForm?.querySelector('button[type="submit"]');
+    let pendingContactRequestId = "";
+    let contactRequestTimeout;
+    let contactLoadFallbackTimeout;
+
+    const finishContactRequest = (message, success) => {
+      if (!pendingContactRequestId) return;
+      window.clearTimeout(contactRequestTimeout);
+      window.clearTimeout(contactLoadFallbackTimeout);
+      pendingContactRequestId = "";
+      contactSubmitButton.disabled = false;
+      contactSubmitButton.innerHTML = 'Send request <span aria-hidden="true">→</span>';
+      contactRequestStatus.textContent = message;
+      if (success) contactRequestForm.reset();
+    };
+
+    window.addEventListener("message", event => {
+      if (
+        event.source !== contactSubmissionFrame?.contentWindow ||
+        !event.data ||
+        event.data.type !== "clasten-contact-result" ||
+        event.data.requestId !== pendingContactRequestId
+      ) {
+        return;
+      }
+
+      finishContactRequest(
+        String(event.data.message || "The request could not be completed."),
+        Boolean(event.data.success)
+      );
+    });
+
+    contactSubmissionFrame?.addEventListener("load", () => {
+      if (!pendingContactRequestId) return;
+
+      try {
+        if (contactSubmissionFrame.contentWindow.location.href === "about:blank") return;
+      } catch (error) {
+        // The cross-origin Apps Script response has navigated the frame.
+      }
+
+      contactLoadFallbackTimeout = window.setTimeout(() => {
+        finishContactRequest(
+          `Your request was submitted. Please check your email for confirmation. If it doesn't arrive, email ${CONTACT_EMAIL}.`,
+          true
+        );
+      }, 500);
+    });
+
     contactRequestForm?.addEventListener("submit", event => {
       event.preventDefault();
-      const formData = new FormData(contactRequestForm);
-      const name = String(formData.get("name") || "").trim();
-      const email = String(formData.get("email") || "").trim();
-      const topic = String(formData.get("topic") || "").trim();
-      const message = String(formData.get("message") || "").trim();
-      const body = [
-        name ? `Name: ${name}` : "",
-        `Reply email: ${email}`,
-        `Request: ${topic}`,
-        message ? `Message: ${message}` : ""
-      ].filter(Boolean).join("\n");
-      document.querySelector("#contactRequestStatus").textContent =
-        "Your email app should open with a draft. Review and send it to contact Clasten.";
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Clasten: ${topic}`)}&body=${encodeURIComponent(body)}`;
+      if (!CONTACT_SCRIPT_URL) {
+        contactRequestStatus.textContent = `Contact form setup is incomplete. Please email ${CONTACT_EMAIL}.`;
+        return;
+      }
+
+      let endpoint;
+      try {
+        endpoint = new URL(CONTACT_SCRIPT_URL);
+        if (endpoint.protocol !== "https:") throw new Error("The Apps Script URL must use HTTPS.");
+      } catch (error) {
+        console.error("Invalid contact form endpoint:", error);
+        contactRequestStatus.textContent = `Contact form setup is invalid. Please email ${CONTACT_EMAIL}.`;
+        return;
+      }
+
+      pendingContactRequestId = window.crypto?.randomUUID
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      const callbackId = document.createElement("input");
+      callbackId.type = "hidden";
+      callbackId.name = "callbackId";
+      callbackId.value = pendingContactRequestId;
+      contactRequestForm.append(callbackId);
+      contactRequestForm.method = "post";
+      contactRequestForm.action = endpoint.href;
+      contactRequestForm.target = contactSubmissionFrame.name;
+      contactSubmitButton.disabled = true;
+      contactSubmitButton.textContent = "Sending...";
+      contactRequestStatus.textContent = "Sending your request...";
+      contactRequestTimeout = window.setTimeout(() => {
+        pendingContactRequestId = "";
+        contactSubmitButton.disabled = false;
+        contactSubmitButton.innerHTML = 'Send request <span aria-hidden="true">→</span>';
+        contactRequestStatus.textContent = `We could not confirm delivery. Please email ${CONTACT_EMAIL} if you do not hear back.`;
+      }, 45000);
+      contactRequestForm.submit();
+      callbackId.remove();
     });
   </script>
 </body>
